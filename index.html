@@ -1,1 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1419" />
+  <title>Bounty &amp; Quest Hook Board</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #171e26;
+      --panel-2: #1f2933;
+      --border: #2e3b48;
+      --text: #e8eef4;
+      --muted: #98a6b5;
+      --gold: #e0b35a;
+      --gold-dim: rgba(224, 179, 90, 0.14);
+      --gold-border: rgba(224, 179, 90, 0.4);
+      --adventurers: #60a5fa;
+      --mages: #c084fc;
+      --thieves: #94a3b8;
+      --politicians: #f59e0b;
+      --street: #34d399;
+      --combat: #f87171;
+      --heist: #a78bfa;
+      --investigation: #38bdf8;
+      --escort: #fbbf24;
+      --errand: #6ee7b7;
+      --radius: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top right, #192331 0%, var(--bg) 52%, #0a0e13 100%);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+      padding-bottom: calc(36px + var(--safe-bottom));
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: calc(12px + var(--safe-top)) 20px 12px;
+      background: rgba(15, 20, 25, 0.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:hover { background: var(--panel-2); border-color: #465869; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #14191e;
+      border-color: var(--gold);
+      font-weight: 700;
+      padding: 11px 18px;
+      font-size: 0.94rem;
+      width: 100%;
+    }
+
+    .btn-primary:hover { background: #ebb967; border-color: #ebb967; }
+
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 7px; }
+
+    /* Layout */
+    .layout {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 16px;
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr) 295px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 295px minmax(0, 1fr); }
+      .pinned-panel { grid-column: 1 / -1; position: static !important; }
+    }
+
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; }
+      .filters-panel { position: static !important; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .filters-panel, .pinned-panel {
+      position: sticky;
+      top: calc(74px + var(--safe-top));
+    }
+
+    .panel-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Filters */
+    .filter-group {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .filter-group:last-of-type {
+      border-bottom: none;
+      margin-bottom: 10px;
+      padding-bottom: 0;
+    }
+
+    .group-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .chip:hover { color: var(--text); border-color: #465869; }
+
+    .chip.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: var(--gold-dim);
+    }
+
+    select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    select:focus { border-color: var(--gold); }
+
+    .match-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Contract Card */
+    .contract-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .contract-card {
+      background: linear-gradient(180deg, #1b242e 0%, #151c24 100%);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 20px;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .contract-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    .badge-source-adventurers { color: var(--adventurers); border-color: rgba(96,165,250,0.45); background: rgba(96,165,250,0.1); }
+    .badge-source-mages { color: var(--mages); border-color: rgba(192,132,252,0.45); background: rgba(192,132,252,0.1); }
+    .badge-source-thieves { color: var(--thieves); border-color: rgba(148,163,184,0.45); background: rgba(148,163,184,0.12); }
+    .badge-source-politicians { color: var(--politicians); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.1); }
+    .badge-source-street { color: var(--street); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.1); }
+
+    .badge-stakes-combat { color: var(--combat); border-color: rgba(248,113,113,0.45); }
+    .badge-stakes-heist { color: var(--heist); border-color: rgba(167,139,250,0.45); }
+    .badge-stakes-investigation { color: var(--investigation); border-color: rgba(56,189,248,0.45); }
+    .badge-stakes-escort { color: var(--escort); border-color: rgba(251,191,36,0.45); }
+    .badge-stakes-errand { color: var(--errand); border-color: rgba(110,231,183,0.45); }
+
+    .contract-id {
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted);
+    }
+
+    .contract-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .contract-patron {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .contract-patron strong { color: var(--text); }
+
+    .contract-section {
+      background: rgba(15, 20, 25, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .contract-section:last-of-type { margin-bottom: 14px; }
+
+    .contract-section.twist {
+      border-left: 3px solid var(--combat);
+      background: rgba(248, 113, 113, 0.05);
+    }
+
+    .contract-section.reward {
+      border-left: 3px solid var(--gold);
+      background: rgba(224, 179, 90, 0.06);
+    }
+
+    .sec-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 5px;
+    }
+
+    .contract-section.twist .sec-label { color: var(--combat); }
+
+    .sec-body {
+      font-size: 0.92rem;
+      color: #d8e1eb;
+    }
+
+    .check-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      list-style: none;
+      margin-top: 2px;
+    }
+
+    .check-chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .check-chip strong { color: var(--gold); }
+
+    .contract-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* Pinned Board & History */
+    .pinned-list, .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pinned-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 10px 11px;
+    }
+
+    .pinned-item-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .pinned-item-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .pinned-item-reward {
+      font-size: 0.76rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .pinned-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      cursor: pointer;
+      transition: border-color 0.12s ease;
+    }
+
+    .history-item:hover { border-color: var(--gold); }
+
+    .history-item-title { font-size: 0.85rem; font-weight: 600; }
+    .history-item-meta { font-size: 0.74rem; color: var(--muted); }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: rgba(15, 20, 25, 0.35);
+    }
+
+    .count-pill {
+      font-size: 0.7rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--gold);
+      color: #14191e;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Bounty &amp; Quest Hook Board</h1>
+      <span>Ready-to-Read Contracts for Taverns, Guild Halls &amp; City Plazas</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-sm" id="btnReset" type="button">Reset Filters</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Filters Sidebar -->
+    <aside class="panel filters-panel">
+      <div class="panel-title">
+        <span>Board Filters</span>
+      </div>
+
+      <div class="filter-group">
+        <div class="group-label">Posting Source</div>
+        <div class="chips" id="sourceChips"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="group-label">Stakes / Job Type</div>
+        <div class="chips" id="stakesChips"></div>
+      </div>
+
+      <div class="filter-group">
+        <div class="group-label">Board Setting</div>
+        <select id="settingSelect">
+          <option value="Any">Any Board (Tavern / Guild / Plaza)</option>
+          <option value="Tavern">Tavern Noticeboard</option>
+          <option value="Guild Hall">Guild Hall Posting</option>
+          <option value="City Plaza">City Plaza Proclamation</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" id="btnRoll" type="button">Post New Contract</button>
+      <div class="match-meta" id="matchMeta">Loading contracts...</div>
+    </aside>
+
+    <!-- Main Contract Display -->
+    <section class="contract-wrap">
+      <div id="contractArea"></div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Recent Contracts</span>
+          <button class="btn btn-sm" id="btnClearHistory" type="button">Clear</button>
+        </div>
+        <div id="historyList" class="history-list">
+          <div class="empty-state">No previous contracts yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pinned Contracts Tray -->
+    <aside class="panel pinned-panel">
+      <div class="panel-title">
+        <span style="display:flex;align-items:center;gap:6px;">
+          Pinned Board
+          <span class="count-pill" id="pinnedCount">0</span>
+        </span>
+        <button class="btn btn-sm" id="btnClearPinned" type="button">Clear</button>
+      </div>
+      <div id="pinnedList" class="pinned-list">
+        <div class="empty-state">Pin contracts you want ready for the session.</div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toast" class="toast">Copied contract!</div>
+
+  <script>
+    const SOURCES = [
+      { id: "any", label: "Any Source" },
+      { id: "adventurers", label: "Adventurers Guild" },
+      { id: "mages", label: "Mages Guild" },
+      { id: "thieves", label: "Thieves Guild" },
+      { id: "politicians", label: "Politicians" },
+      { id: "street", label: "Street / Commons" }
+    ];
+
+    const STAKES = [
+      { id: "any", label: "Any Stakes" },
+      { id: "errand", label: "Errand" },
+      { id: "investigation", label: "Investigation" },
+      { id: "heist", label: "Heist" },
+      { id: "escort", label: "Escort" },
+      { id: "combat", label: "Combat" }
+    ];
+
+    const SOURCE_LABELS = Object.fromEntries(SOURCES.map(s => [s.id, s.label]));
+    const STAKES_LABELS = Object.fromEntries(STAKES.map(s => [s.id, s.label]));
+
+    // Handcrafted core contracts (multiple per Source & Stakes)
+    const CONTRACTS = [
+      // Adventurers Guild
+      {
+        source: "adventurers", stakes: "combat", settings: ["Guild Hall", "Tavern"],
+        title: "The Bridge-Troll's New Toll",
+        patron: "Guild Quartermaster Halden",
+        job: "Clear a monster blocking the stone trade bridge two miles east of town before the morning grain wagons arrive.",
+        twist: "The creature isn't a troll—it's a territorial owlbear protecting two injured cubs penned up in a culvert below the arch.",
+        checks: ["DC 13 Animal Handling", "DC 12 Perception", "DC 13 Athletics"],
+        reward: "120 gp split from the merchant fund + 1 week of guild-subsidized stabling."
+      },
+      {
+        source: "adventurers", stakes: "escort", settings: ["Guild Hall", "City Plaza"],
+        title: "Wagons Through the Mire",
+        patron: "Caravan Master Breva",
+        job: "Guard three timber-and-salt wagons along the muddy shortcut to the next walled outpost—fourteen hours on the road.",
+        twist: "One of the crates isn't salt; it's a bound smuggler informant who tries to bribe the rear guard mid-trip.",
+        checks: ["DC 13 Survival", "DC 12 Insight", "DC 13 Perception"],
+        reward: "90 gp upon delivery + 20 gp bonus if no crates are opened."
+      },
+      {
+        source: "adventurers", stakes: "investigation", settings: ["Guild Hall", "Tavern"],
+        title: "Empty Traps in the North Woods",
+        patron: "Ranger Liaison Corin",
+        job: "Find out why every iron snare set along the logging boundary has been sprung, emptied, and neatly stacked outside the foreman's shed.",
+        twist: "The culprit is a displaced fey-touched kid living in a hollow oak who thinks the loggers are hunting her missing brother.",
+        checks: ["DC 13 Investigation", "DC 12 Nature", "DC 13 Persuasion"],
+        reward: "75 gp + choice of a silvered dagger or two Potions of Healing."
+      },
+      {
+        source: "adventurers", stakes: "errand", settings: ["Guild Hall", "Tavern"],
+        title: "The Unopened Signet Case",
+        patron: "Clerk Merra of the Third Desk",
+        job: "Deliver a wax-sealed cedar box to an outpost captain before sundown. Do not break the seal, and do not leave it unattended.",
+        twist: "A rival courier waits at the tavern gate with a forged recall order claiming the job is canceled.",
+        checks: ["DC 13 Insight", "DC 12 Deception", "DC 12 Athletics"],
+        reward: "50 gp + priority placement on next tier's bounty board."
+      },
+      {
+        source: "adventurers", stakes: "heist", settings: ["Guild Hall", "Tavern"],
+        title: "Reclaim the Guild Ledger",
+        patron: "Master-at-Arms Dorek",
+        job: "Slip into a debt-ridden collector's townhouse after curfew and recover a stolen roster listing undercover scouts.",
+        twist: "The collector already sold the ledger—the copy in the safe is laced with blue marker powder to expose whoever grabs it.",
+        checks: ["DC 14 Stealth", "DC 13 Sleight of Hand", "DC 13 Investigation"],
+        reward: "150 gp + a favor from the Guild Quartermaster."
+      },
+
+      // Mages Guild
+      {
+        source: "mages", stakes: "errand", settings: ["Guild Hall", "City Plaza"],
+        title: "Lanterns of Unstable Salt",
+        patron: "Apprentice Nelia Vane",
+        job: "Transport four glass bulbs filled with shimmering blue salt across the market square without jarring them or casting spells nearby.",
+        twist: "A stray street musician hits a resonant chord that makes one bulb begin humming and floating upward toward a chimney.",
+        checks: ["DC 13 Acrobatics", "DC 12 Arcana", "DC 12 Sleight of Hand"],
+        reward: "60 gp + one random Level 1 spell scroll."
+      },
+      {
+        source: "mages", stakes: "investigation", settings: ["Guild Hall", "Tavern"],
+        title: "The Clock That Runs Backwards",
+        patron: "Archivist Oren",
+        job: "Inspect a noble's abandoned conservatory where every timepiece, candle, and puddle freezes or rewinds for three minutes at dusk.",
+        twist: "The effect centers on a terrified apprentice trapped halfway inside a cracked mirror pocket—trying to signal for help.",
+        checks: ["DC 14 Arcana", "DC 13 Investigation", "DC 12 Insight"],
+        reward: "140 gp + free identification of two magic items."
+      },
+      {
+        source: "mages", stakes: "heist", settings: ["Guild Hall"],
+        title: "Borrow Back the Red Folio",
+        patron: "Magister Tallis",
+        job: "Quietly remove a forbidden alchemy folio from a rival scholar's private reading room during tonight's salon—leave the decoy volume in its place.",
+        twist: "The rival scholar is expecting you and has secretly asked you to steal a *different* page containing blackmail on the Magister.",
+        checks: ["DC 14 Stealth", "DC 14 Sleight of Hand", "DC 13 Deception"],
+        reward: "180 gp + a Potion of Greater Healing."
+      },
+      {
+        source: "mages", stakes: "escort", settings: ["Guild Hall", "Tavern"],
+        title: "The Blind Astromancer's Walk",
+        patron: "Elder Cassian",
+        job: "Escort a fragile elderly diviner to the hilltop standing stones before midnight and keep the perimeter clear while he charts an eclipse.",
+        twist: "The ritual momentarily illuminates invisible stalkers perched along the ridge that hadn't noticed the party until the light hit them.",
+        checks: ["DC 13 Perception", "DC 13 Arcana", "DC 12 Survival"],
+        reward: "110 gp + one free divination question answered within a week."
+      },
+      {
+        source: "mages", stakes: "combat", settings: ["Guild Hall", "City Plaza"],
+        title: "Animated Armor in the Cellar",
+        patron: "Dean Vespera",
+        job: "Subdue or dismantle a runaway practice construct locked inside the alchemy storage vault before it shatters the reagent racks.",
+        twist: "The construct isn't malfunctioning—it's following a half-erased command to guard a live elemental sealed inside a cracked jug.",
+        checks: ["DC 14 Arcana", "DC 13 Athletics", "DC 13 Perception"],
+        reward: "160 gp + salvage rights to one cracked arcane focus."
+      },
+
+      // Thieves Guild
+      {
+        source: "thieves", stakes: "heist", settings: ["Tavern"],
+        title: "The Harbormaster's Second Key",
+        patron: "A broker known as 'Six-Fingered Jules'",
+        job: "lift a brass key from the harbormaster's coat during his evening card game and return an exact wax impression before last call.",
+        twist: "A rival crew has slipped sleeping powder into the harbormaster's ale—if he collapses right now, the room goes on lockdown.",
+        checks: ["DC 14 Sleight of Hand", "DC 13 Deception", "DC 13 Perception"],
+        reward: "175 gp + safe passage through the dockside back alleys."
+      },
+      {
+        source: "thieves", stakes: "errand", settings: ["Tavern"],
+        title: "Chalk Marks by Midnight",
+        patron: "The Baker's Boy (drop-off code: 'warm rye')",
+        job: "Carry a sealed oilcloth parcel across three rooftops and leave it inside an empty pigeon coop near the west gate.",
+        twist: "The city watch is doing a surprise chimney sweep tonight; you hear boots climbing the ladder right below your drop.",
+        checks: ["DC 13 Stealth", "DC 13 Acrobatics", "DC 12 Perception"],
+        reward: "85 gp + one free set of masterwork thieves' tools or lockpick kit."
+      },
+      {
+        source: "thieves", stakes: "investigation", settings: ["Tavern"],
+        title: "Who Skimmed the Toll Box?",
+        patron: "Madam Sella",
+        job: "Find out which of three dockside lookouts has been shaving copper off the nightly protection take—without alerting the watch.",
+        twist: "None of the lookouts are stealing for themselves; they're paying off a healer to keep an injured crewmate off the guild's books.",
+        checks: ["DC 13 Insight", "DC 13 Investigation", "DC 12 Persuasion"],
+        reward: "110 gp + a permanent discount at one local fence."
+      },
+      {
+        source: "thieves", stakes: "escort", settings: ["Tavern"],
+        title: "Ghost Out of the South Gate",
+        patron: "Broker Kestrel",
+        job: "Get a disguised whistleblower from the back room of the tavern onto an outgoing river barge before sunrise.",
+        twist: "Halfway to the pier, the whistleblower insists on making a five-minute stop at a pawnshop to recover a family locket.",
+        checks: ["DC 13 Stealth", "DC 13 Deception", "DC 12 Persuasion"],
+        reward: "130 gp + a forged travel pass stamped for the next city."
+      },
+      {
+        source: "thieves", stakes: "combat", settings: ["Tavern"],
+        title: "Clear the Old Cistern",
+        patron: "The Whispering Coin",
+        job: "Evict a band of aggressive squatters who broke into a flooded smuggling drop beneath the tannery—quietly, if possible.",
+        twist: "The 'squatters' are desperate deserters armed with stolen crossbows and one explosive smoke-pot wired to the entrance.",
+        checks: ["DC 13 Perception", "DC 13 Intimidation", "DC 13 Stealth"],
+        reward: "150 gp + first pick of one unclaimed crate in the vault."
+      },
+
+      // Politicians
+      {
+        source: "politicians", stakes: "investigation", settings: ["City Plaza", "Guild Hall"],
+        title: "The Forged Ballot Ledger",
+        patron: "Magistrate Perrin's Aide",
+        job: "Trace where a stack of suspiciously crisp council endorsements originated before tomorrow afternoon's public reading.",
+        twist: "The printer who stamped them did it on orders from *your* patron's own brother to sabotage the vote.",
+        checks: ["DC 14 Investigation", "DC 13 Insight", "DC 13 Persuasion"],
+        reward: "160 gp + a signed letter of civic recommendation."
+      },
+      {
+        source: "politicians", stakes: "escort", settings: ["City Plaza", "Guild Hall"],
+        title: "Quiet Passage for the Envoy",
+        patron: "Lady Aldra's Steward",
+        job: "Act as low-profile bodyguards for a nervous trade envoy attending a midnight dinner in a rival district.",
+        twist: "The envoy plans to secretly defect during dessert and asks you to help stage a believable kidnapping instead.",
+        checks: ["DC 13 Insight", "DC 14 Deception", "DC 13 Perception"],
+        reward: "140 gp + an invitation to a high-society estate event."
+      },
+      {
+        source: "politicians", stakes: "heist", settings: ["City Plaza", "Tavern"],
+        title: "Retrieve the Unsent Letter",
+        patron: "Councilwoman Virelle",
+        job: "Recover a compromising personal letter from a blackmailer's room above a wine shop—do not let anyone connect it to the Council.",
+        twist: "The blackmailer keeps the letter locked inside a music box that plays loudly if forced open incorrectly.",
+        checks: ["DC 14 Sleight of Hand", "DC 13 Stealth", "DC 13 Investigation"],
+        reward: "200 gp + one political favor (dropped fine, gate pass, or audience)."
+      },
+      {
+        source: "politicians", stakes: "errand", settings: ["City Plaza"],
+        title: "An Apology in Silver",
+        patron: "Office of the Mayor",
+        job: "Deliver a ceremonial silver goblet and handwritten truce note to a furious tavern owner before the evening festival parade.",
+        twist: "The tavern owner's rivals swap the wine inside the goblet for cheap vinegar and blame your group for the insult.",
+        checks: ["DC 13 Persuasion", "DC 12 Perception", "DC 12 Insight"],
+        reward: "65 gp + waived city gate tolls for a month."
+      },
+      {
+        source: "politicians", stakes: "combat", settings: ["City Plaza", "Guild Hall"],
+        title: "Break Up the Toll-Bar Riot",
+        patron: "Captain of the Watch",
+        job: "Reclaim a barricaded tax checkpoint from hired thugs pretending to be angry dockworkers—try to keep bloodshed minimal.",
+        twist: "The lead 'thug' is actually a retired guard captain trying to expose a real embezzlement ring skimming dock wages.",
+        checks: ["DC 13 Intimidation", "DC 13 Persuasion", "DC 13 Insight"],
+        reward: "150 gp + watch captain's gratitude (or a juicy secret if you side with the rioters)."
+      },
+
+      // Street / Commons
+      {
+        source: "street", stakes: "errand", settings: ["Tavern", "City Plaza"],
+        title: "The Runaway Apothecary Goat",
+        patron: "Old Man Jorry (tacked crookedly with a copper nail)",
+        job: "Catch a stubborn speckled goat wearing a brass bell before it eats another dye-merchant's banner in the market square.",
+        twist: "The goat swallowed a dropped gold signet ring belonging to a furious guard sergeant who is chasing it too.",
+        checks: ["DC 12 Animal Handling", "DC 12 Athletics", "DC 12 Sleight of Hand"],
+        reward: "25 gp in mixed copper & silver + free hot pies from the corner stall."
+      },
+      {
+        source: "street", stakes: "investigation", settings: ["Tavern", "City Plaza"],
+        title: "The Haunted Well on Fifth Lane",
+        patron: "A cluster of worried washerwomen",
+        job: "Figure out why echoing weeping rises from the stone neighborhood well every night after the curfew bell.",
+        twist: "There's no ghost—a stray alley kid discovered a loose grate leading to a dry pipe and hides her stolen trinkets down there.",
+        checks: ["DC 12 Investigation", "DC 12 Perception", "DC 12 Persuasion"],
+        reward: "40 gp pooled by locals + endless street rumors and goodwill."
+      },
+      {
+        source: "street", stakes: "escort", settings: ["Tavern", "City Plaza"],
+        title: "Walk the Midwife Home",
+        patron: "Bram the Blacksmith",
+        job: "Escort a tired village midwife across the unlit lower wards to a hillside cottage—and keep the lantern lit through the fog.",
+        twist: "Two muggers jump out from a doorway, only to realize the midwife is the very woman who patched up their mother's broken arm last winter.",
+        checks: ["DC 12 Perception", "DC 12 Intimidation", "DC 12 Medicine"],
+        reward: "35 gp + one free weapon sharpening or minor armor repair."
+      },
+      {
+        source: "street", stakes: "heist", settings: ["Tavern", "City Plaza"],
+        title: "Take Back the Baker's Oven Key",
+        patron: "Hanna of Hearthside Bakery",
+        job: "Snag back a brass heirloom oven key from a cruel landlord who confiscated it over a disputed three-silver late fee.",
+        twist: "The landlord dropped the key into a gutter grating right outside his parlor, and a territorial rat swarm nests below.",
+        checks: ["DC 12 Stealth", "DC 13 Sleight of Hand", "DC 12 Animal Handling"],
+        reward: "30 gp + fresh loaves and spiced cider whenever the party is in town."
+      },
+      {
+        source: "street", stakes: "combat", settings: ["Tavern", "City Plaza"],
+        title: "Rats in the Grain Cellar",
+        patron: "Innkeeper Tam",
+        job: "Clear out whatever keeps chewing through the tavern's flour sacks and scaring off the kitchen hands.",
+        twist: "It's a brood of oversized sewer rats—and one suspiciously glowing green potion vial leaking into their nest.",
+        checks: ["DC 12 Nature", "DC 12 Perception", "DC 12 Athletics"],
+        reward: "45 gp + free rooms and hot meals at the tavern for three nights."
+      }
+    ];
+
+    // Procedural templates to guarantee rich variety across every Source x Stakes filter combo
+    const TEMPLATES = {
+      adventurers: {
+        patrons: ["Guild Steward Orrin", "Veteran Scout Maela", "Bounty Clerk Brann", "Captain Tova"],
+        jobs: {
+          errand: "Deliver an urgent sealed field satchel to a border watchtower before the evening bell.",
+          investigation: "Track down why supply carts keep arriving a day late with stripped axles on the east road.",
+          heist: "Recover a stolen guild charter locked inside a corrupt bailiff's private strongbox.",
+          escort: "Protect a nervous surveyor mapping unstable sinkholes along the merchant highway.",
+          combat: "Clear a nest of hostile raiders or beasts harassing travelers outside the outer gate."
+        },
+        twists: [
+          "The client left out one crucial detail: a rival bounty crew is already halfway to the target.",
+          "The target claims the contract was placed under false pretenses and offers proof—if you listen.",
+          "Weather turns sour halfway there, cutting off the obvious road back to town."
+        ],
+        rewards: [
+          "95 gp in guild scrip + priority board access.",
+          "120 gp + two Potions of Healing.",
+          "80 gp + free lodging at the guild dormitory for a week."
+        ]
+      },
+      mages: {
+        patrons: ["Magister Corva", "Apprentice Jeyn", "Keeper of Wards Malen", "Alchemist Sibyl"],
+        jobs: {
+          errand: "Carry a fragile, temperature-sensitive crystal jar across town without letting it enter direct sunlight.",
+          investigation: "Determine what is causing harmless blue sparks to leap from every iron doorknob on one city block.",
+          heist: "Retrieve a misplaced research notebook from a rival's study before morning inspection.",
+          escort: "Guard an eccentric scholar gathering rare moss near an overgrown ruin at dusk.",
+          combat: "Contain an escaped animated construct or minor summoned pest tearing up a storage cellar."
+        },
+        twists: [
+          "A minor wild-magic hiccup swaps the sound of everyone's voices for ten minutes during the climax.",
+          "The item is quietly being tracked by a curious familiar belonging to the town's spymaster.",
+          "Touching the source with bare steel discharges a loud, harmless flash of purple smoke."
+        ],
+        rewards: [
+          "110 gp + one Level 1 spell scroll of the GM's choice.",
+          "135 gp + free casting of Identify or Detect Magic.",
+          "90 gp + a glowing glass charm usable as a lantern."
+        ]
+      },
+      thieves: {
+        patrons: ["A voice behind a tavern screen", "Broker 'Tin' Darrow", "Dockside Fixer Mina", "The Brass Moth"],
+        jobs: {
+          errand: "Swap two identical sealed letters between a tavern coat rack and a waiting courier without being noticed.",
+          investigation: "Find out who tipped off the watch about last Tuesday's warehouse drop.",
+          heist: "Liberate a locked silver ledger from a wealthy merchant's parlor while a dinner party rages downstairs.",
+          escort: "Slip a nervous witness out of the walled district before the midnight shift change.",
+          combat: "Push a rival gang's lookouts off a prized smuggling pier without leaving bodies for the watch."
+        },
+        twists: [
+          "The vault or parcel is already empty—someone beat you to it by twenty minutes.",
+          "An off-duty guard recognizes one of your allies from an old card game.",
+          "A second note tucked inside the job promises double pay if you double-cross your own broker."
+        ],
+        rewards: [
+          "140 gp in untraceable coin + one local safe-house password.",
+          "105 gp + a concealed pouch or fresh set of lockpicks.",
+          "160 gp + a favor owed by the dockside fence."
+        ]
+      },
+      politicians: {
+        patrons: ["Under-Secretary Halv", "Aide to Councilor Rhea", "Clerk of the Seal", "Estate Steward Vance"],
+        jobs: {
+          errand: "Quietly deliver a coded diplomatic invitation to an inn room without signing the guestbook.",
+          investigation: "Uncover who is funding a sudden wave of angry pamphlets targeting the market guild.",
+          heist: "Extract an embarrassing property deed from a rival's study before tomorrow's council session.",
+          escort: "Walk a stubborn noble heir safely through the lower wards to an unannounced charity visit.",
+          combat: "Disperse a gang of paid agitators blocking the grain plaza before the magistrate arrives."
+        },
+        twists: [
+          "Your patron's rival offers you twice the coin simply to delay delivery by three hours.",
+          "The target is deeply sympathetic—and clearly just a pawn in a larger feud.",
+          "City watchmen arrive slightly early and demand to know whose orders you are following."
+        ],
+        rewards: [
+          "150 gp + a stamped transit pass valid through local checkpoints.",
+          "180 gp + a private audience with a city official.",
+          "125 gp + a fine cloak and waived harbor taxes for a week."
+        ]
+      },
+      street: {
+        patrons: ["Local Baker Gerta", "A worried cluster of dockhands", "Tinker Pipp", "Widow Marla"],
+        jobs: {
+          errand: "Track down a missing heirloom tool or stubborn runaway animal before the afternoon rain.",
+          investigation: "Figure out who has been leaving strange chalk symbols on cellar doors along the alley.",
+          heist: "Reclaim an unfairly seized keepsake from a bullying landlord's unlocked shed.",
+          escort: "Walk an elderly healer safely across the foggy bridge to tend a sick child.",
+          combat: "Chase off a pack of stray hounds or oversized cellar pests ruining a neighborhood shop."
+        },
+        twists: [
+          "The culprit turns out to be a desperate local kid with a surprisingly good excuse.",
+          "A neighborhood rumor turns the simple job into a brief comedic chase through the market stalls.",
+          "A grateful bystander drops a real clue about a much bigger plot happening across town."
+        ],
+        rewards: [
+          "35 gp pooled in small coins + free meals at the local stall.",
+          "25 gp + a sturdy piece of mundane gear or free repair.",
+          "40 gp + strong local goodwill (advantage on one rumor check in this district)."
+        ]
+      }
+    };
+
+    const CHECK_BANK = {
+      errand: ["DC 12 Athletics", "DC 12 Perception", "DC 12 Persuasion", "DC 13 Acrobatics"],
+      investigation: ["DC 13 Investigation", "DC 13 Insight", "DC 12 Perception", "DC 13 History"],
+      heist: ["DC 14 Stealth", "DC 13 Sleight of Hand", "DC 13 Deception", "DC 13 Perception"],
+      escort: ["DC 13 Survival", "DC 13 Perception", "DC 12 Insight", "DC 12 Persuasion"],
+      combat: ["DC 13 Athletics", "DC 13 Intimidation", "DC 12 Perception", "DC 13 Medicine"]
+    };
+
+    // Expand pool so every Source x Stakes combo has at least 4 distinct contracts
+    function buildFullPool() {
+      const pool = CONTRACTS.map((c, idx) => ({
+        ...c,
+        id: `HQ-${String(idx + 1).padStart(3, "0")}`
+      }));
+
+      const sourceIds = ["adventurers", "mages", "thieves", "politicians", "street"];
+      const stakesIds = ["errand", "investigation", "heist", "escort", "combat"];
+      const settingPool = ["Tavern", "Guild Hall", "City Plaza"];
+      let autoId = pool.length + 1;
+
+      const prefixes = {
+        adventurers: "Field Contract:",
+        mages: "Arcane Writ:",
+        thieves: "Quiet Job:",
+        politicians: "Sealed Dispatch:",
+        street: "Notice:"
+      };
+
+      const nouns = {
+        errand: ["The Late Parcel", "The Sealed Satchel", "A Matter of Timing", "Before Last Bell"],
+        investigation: ["Cold Tracks", "Whispers on the Row", "The Missing Tally", "Loose Threads"],
+        heist: ["Second Key", "Light Fingers", "After Curfew", "The Quiet Swap"],
+        escort: ["Safe Passage", "Lantern in the Fog", "Long Mile Home", "Low Profile"],
+        combat: ["Unwanted Guests", "Clear the Lane", "Noisy Neighbors", "Broken Barricade"]
+      };
+
+      for (const s of sourceIds) {
+        for (const st of stakesIds) {
+          const existing = pool.filter(c => c.source === s && c.stakes === st);
+          let need = 4 - existing.length;
+          let i = 0;
+          while (need > 0) {
+            const tpl = TEMPLATES[s];
+            const patron = tpl.patrons[(i + st.length) % tpl.patrons.length];
+            const twist = tpl.twists[(i + s.length) % tpl.twists.length];
+            const reward = tpl.rewards[(i + st.length) % tpl.rewards.length];
+            const title = `${prefixes[s]} ${nouns[st][i % nouns[st].length]}`;
+            const checks = CHECK_BANK[st].slice(0, 3);
+            pool.push({
+              id: `HQ-${String(autoId++).padStart(3, "0")}`,
+              source: s,
+              stakes: st,
+              settings: [settingPool[(i + autoId) % settingPool.length], settingPool[(i + autoId + 1) % settingPool.length]],
+              title,
+              patron,
+              job: tpl.jobs[st],
+              twist,
+              checks,
+              reward
+            });
+            i++;
+            need--;
+          }
+        }
+      }
+      return pool;
+    }
+
+    const ALL_CONTRACTS = buildFullPool();
+
+    // State
+    let selectedSource = "any";
+    let selectedStakes = "any";
+    let selectedSetting = "Any";
+    let currentContract = null;
+    let lastContractId = null;
+    let history = [];
+    let pinned = [];
+
+    // DOM
+    const sourceChipsEl = document.getElementById("sourceChips");
+    const stakesChipsEl = document.getElementById("stakesChips");
+    const settingSelectEl = document.getElementById("settingSelect");
+    const matchMetaEl = document.getElementById("matchMeta");
+    const contractAreaEl = document.getElementById("contractArea");
+    const historyListEl = document.getElementById("historyList");
+    const pinnedListEl = document.getElementById("pinnedList");
+    const pinnedCountEl = document.getElementById("pinnedCount");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1600);
+    }
+
+    function renderChips() {
+      sourceChipsEl.innerHTML = SOURCES.map(s =>
+        `<button type="button" class="chip ${s.id === selectedSource ? "active" : ""}" data-source="${s.id}">${s.label}</button>`
+      ).join("");
+      sourceChipsEl.querySelectorAll(".chip").forEach(btn => {
+        btn.onclick = () => {
+          selectedSource = btn.dataset.source;
+          renderChips();
+          updateMatchMeta();
+        };
+      });
+
+      stakesChipsEl.innerHTML = STAKES.map(st =>
+        `<button type="button" class="chip ${st.id === selectedStakes ? "active" : ""}" data-stakes="${st.id}">${st.label}</button>`
+      ).join("");
+      stakesChipsEl.querySelectorAll(".chip").forEach(btn => {
+        btn.onclick = () => {
+          selectedStakes = btn.dataset.stakes;
+          renderChips();
+          updateMatchMeta();
+        };
+      });
+    }
+
+    function getFilteredPool() {
+      return ALL_CONTRACTS.filter(c => {
+        if (selectedSource !== "any" && c.source !== selectedSource) return false;
+        if (selectedStakes !== "any" && c.stakes !== selectedStakes) return false;
+        if (selectedSetting !== "Any" && !c.settings.includes(selectedSetting)) return false;
+        return true;
+      });
+    }
+
+    function updateMatchMeta() {
+      const pool = getFilteredPool();
+      matchMetaEl.textContent = `${pool.length} contract${pool.length === 1 ? "" : "s"} match these filters`;
+    }
+
+    function formatCopyText(c) {
+      return [
+        `**${c.title}** (${c.id})`,
+        `Source: ${SOURCE_LABELS[c.source]} | Stakes: ${STAKES_LABELS[c.stakes]}`,
+        `Posted by: ${c.patron}`,
+        ``,
+        `**The Job:** ${c.job}`,
+        `**The Twist:** ${c.twist}`,
+        `**Key Skill Checks:** ${c.checks.join(" | ")}`,
+        `**Reward:** ${c.reward}`
+      ].join("\n");
+    }
+
+    function renderContract(c) {
+      if (!c) {
+        contractAreaEl.innerHTML = `<div class="panel empty-state">Pick your filters on the left and click <strong>Post New Contract</strong> to generate a ready-to-read bounty card.</div>`;
+        return;
+      }
+
+      const isPinned = pinned.some(p => p.id === c.id);
+
+      contractAreaEl.innerHTML = `
+        <article class="contract-card">
+          <div class="contract-top">
+            <div class="badges">
+              <span class="badge badge-source-${c.source}">${SOURCE_LABELS[c.source]}</span>
+              <span class="badge badge-stakes-${c.stakes}">${STAKES_LABELS[c.stakes]}</span>
+              <span class="badge">${c.settings.join(" / ")}</span>
+            </div>
+            <span class="contract-id">${c.id}</span>
+          </div>
+
+          <h2 class="contract-title">${c.title}</h2>
+          <div class="contract-patron">Posted by: <strong>${c.patron}</strong></div>
+
+          <div class="contract-section">
+            <div class="sec-label">The Job</div>
+            <p class="sec-body">${c.job}</p>
+          </div>
+
+          <div class="contract-section twist">
+            <div class="sec-label">The Twist (DM Only)</div>
+            <p class="sec-body">${c.twist}</p>
+          </div>
+
+          <div class="contract-section">
+            <div class="sec-label">Key Skill Checks</div>
+            <ul class="check-list">
+              ${c.checks.map(chk => `<li class="check-chip">${chk}</li>`).join("")}
+            </ul>
+          </div>
+
+          <div class="contract-section reward">
+            <div class="sec-label">Reward</div>
+            <p class="sec-body">${c.reward}</p>
+          </div>
+
+          <div class="contract-actions">
+            <button class="btn btn-sm" id="btnRerollCard" type="button">↻ Reroll</button>
+            <button class="btn btn-sm" id="btnPinCard" type="button">${isPinned ? "Unpin" : "Pin to Board"}</button>
+            <button class="btn btn-sm" id="btnCopyCard" type="button">Copy Contract</button>
+          </div>
+        </article>
+      `;
+
+      document.getElementById("btnRerollCard").onclick = rollContract;
+      document.getElementById("btnPinCard").onclick = () => togglePin(c);
+      document.getElementById("btnCopyCard").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(formatCopyText(c));
+          showToast("Contract copied!");
+        } catch {
+          showToast("Copy failed — select text manually");
+        }
+      };
+    }
+
+    function rollContract() {
+      let pool = getFilteredPool();
+      if (!pool.length) {
+        pool = ALL_CONTRACTS.filter(c =>
+          (selectedSource === "any" || c.source === selectedSource) &&
+          (selectedStakes === "any" || c.stakes === selectedStakes)
+        );
+      }
+      if (!pool.length) pool = ALL_CONTRACTS;
+
+      const candidates = pool.length > 1 ? pool.filter(c => c.id !== lastContractId) : pool;
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+
+      lastContractId = pick.id;
+      currentContract = pick;
+
+      history = [pick, ...history.filter(h => h.id !== pick.id)].slice(0, 8);
+      renderContract(pick);
+      renderHistory();
+    }
+
+    function togglePin(c) {
+      const idx = pinned.findIndex(p => p.id === c.id);
+      if (idx >= 0) {
+        pinned.splice(idx, 1);
+      } else {
+        pinned.unshift(c);
+      }
+      renderPinned();
+      renderContract(currentContract);
+    }
+
+    function renderPinned() {
+      pinnedCountEl.textContent = String(pinned.length);
+      if (!pinned.length) {
+        pinnedListEl.innerHTML = `<div class="empty-state">Pin contracts you want ready for the session.</div>`;
+        return;
+      }
+      pinnedListEl.innerHTML = pinned.map(c => `
+        <div class="pinned-item">
+          <div class="pinned-item-title">${c.title}</div>
+          <div class="pinned-item-meta">${SOURCE_LABELS[c.source]} · ${STAKES_LABELS[c.stakes]}</div>
+          <div class="pinned-item-reward">${c.reward}</div>
+          <div class="pinned-actions">
+            <button class="btn btn-sm" data-open="${c.id}" type="button">View</button>
+            <button class="btn btn-sm" data-unpin="${c.id}" type="button">Remove</button>
+          </div>
+        </div>
+      `).join("");
+
+      pinnedListEl.querySelectorAll("[data-open]").forEach(btn => {
+        btn.onclick = () => {
+          const found = pinned.find(p => p.id === btn.dataset.open);
+          if (found) {
+            currentContract = found;
+            renderContract(found);
+          }
+        };
+      });
+
+      pinnedListEl.querySelectorAll("[data-unpin]").forEach(btn => {
+        btn.onclick = () => {
+          pinned = pinned.filter(p => p.id !== btn.dataset.unpin);
+          renderPinned();
+          if (currentContract) renderContract(currentContract);
+        };
+      });
+    }
+
+    function renderHistory() {
+      if (!history.length) {
+        historyListEl.innerHTML = `<div class="empty-state">No previous contracts yet.</div>`;
+        return;
+      }
+      historyListEl.innerHTML = history.map(c => `
+        <div class="history-item" data-hid="${c.id}">
+          <div>
+            <div class="history-item-title">${c.title}</div>
+            <div class="history-item-meta">${SOURCE_LABELS[c.source]} · ${STAKES_LABELS[c.stakes]} · ${c.patron}</div>
+          </div>
+          <span class="badge">${c.id}</span>
+        </div>
+      `).join("");
+
+      historyListEl.querySelectorAll(".history-item").forEach(el => {
+        el.onclick = () => {
+          const found = history.find(h => h.id === el.dataset.hid);
+          if (found) {
+            currentContract = found;
+            renderContract(found);
+          }
+        };
+      });
+    }
+
+    // Event bindings
+    settingSelectEl.onchange = () => {
+      selectedSetting = settingSelectEl.value;
+      updateMatchMeta();
+    };
+
+    document.getElementById("btnRoll").onclick = rollContract;
+    document.getElementById("btnReset").onclick = () => {
+      selectedSource = "any";
+      selectedStakes = "any";
+      selectedSetting = "Any";
+      settingSelectEl.value = "Any";
+      renderChips();
+      updateMatchMeta();
+    };
+    document.getElementById("btnClearPinned").onclick = () => {
+      pinned = [];
+      renderPinned();
+      if (currentContract) renderContract(currentContract);
+    };
+    document.getElementById("btnClearHistory").onclick = () => {
+      history = [];
+      renderHistory();
+    };
+
+    // Init
+    renderChips();
+    updateMatchMeta();
+    rollContract();
+  </script>
+</body>
+</html>
